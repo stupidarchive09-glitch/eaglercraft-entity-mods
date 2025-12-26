@@ -1,0 +1,437 @@
+
+/**+
+ * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
+ * 
+ * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
+ * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
+ * 
+ * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ * 
+ */
+public class EntityterrorBat extends EntityAmbientCreature {
+	private BlockPos spawnPosition;
+
+	public EntityterrorBat(World worldIn) {
+		super(worldIn);
+		this.setSize(1.0F, 1.0F);
+		this.setIsBatHanging(true);
+	}
+
+	protected void entityInit() {
+		super.entityInit();
+		this.dataWatcher.addObject(16, Byte.valueOf((byte) 0));
+	}
+
+	/**+
+	 * Returns the volume for the sounds this mob makes.
+	 */
+	protected float getSoundVolume() {
+		return 0.1F;
+	}
+
+	/**+
+	 * Gets the pitch of living sounds in living entities.
+	 */
+	protected float getSoundPitch() {
+		return super.getSoundPitch() * 0.95F;
+	}
+
+	/**+
+	 * Returns the sound this mob makes while it's alive.
+	 */
+	protected String getLivingSound() {
+		return this.getIsBatHanging() && this.rand.nextInt(4) != 0 ? null : "mob.bat.idle";
+	}
+
+	/**+
+	 * Returns the sound this mob makes when it is hurt.
+	 */
+	protected String getHurtSound() {
+		return "mob.bat.hurt";
+	}
+
+	/**+
+	 * Returns the sound this mob makes on death.
+	 */
+	protected String getDeathSound() {
+		return "mob.bat.death";
+	}
+
+	/**+
+	 * Returns true if this entity should push and be pushed by
+	 * other entities when colliding.
+	 */
+	public boolean canBePushed() {
+		return false;
+	}
+
+	protected void collideWithEntity(Entity var1) {
+	}
+
+	protected void collideWithNearbyEntities() {
+	}
+
+	protected void applyEntityAttributes() {
+		super.applyEntityAttributes();
+		this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(24.0D);
+		this.getEntityAttribute(sharedMonsterAttributes.movementspeed).setBaseValue(1.0D)
+	}
+
+	public boolean getIsBatHanging() {
+		return (this.dataWatcher.getWatchableObjectByte(16) & 1) != 0;
+	}
+
+	public void setIsBatHanging(boolean isHanging) {
+		byte b0 = this.dataWatcher.getWatchableObjectByte(16);
+		if (isHanging) {
+			this.dataWatcher.updateObject(16, Byte.valueOf((byte) (b0 | 1)));
+		} else {
+			this.dataWatcher.updateObject(16, Byte.valueOf((byte) (b0 & -2)));
+		}
+
+	}
+
+	/**+
+	 * Called to update the entity's position/logic.
+	 */
+	public void onUpdate() {
+		super.onUpdate();
+		if (this.getIsBatHanging()) {
+			this.motionX = this.motionY = this.motionZ = 0.0D;
+			this.posY = (double) MathHelper.floor_double(this.posY) + 1.0D - (double) this.height;
+		} else {
+			this.motionY *= 0.6000000238418579D;
+		}
+
+	}
+
+	protected void updateAITasks() {
+		super.updateAITasks();
+		BlockPos blockpos = new BlockPos(this);
+		BlockPos blockpos1 = blockpos.up();
+		if (this.getIsBatHanging()) {
+			if (!this.worldObj.getBlockState(blockpos1).getBlock().isNormalCube()) {
+				this.setIsBatHanging(false);
+				this.worldObj.playAuxSFXAtEntity((EntityPlayer) null, 1015, blockpos, 0);
+			} else {
+				if (this.rand.nextInt(200) == 0) {
+					this.rotationYawHead = (float) this.rand.nextInt(360);
+				}
+
+				if (this.worldObj.getClosestPlayerToEntity(this, 4.0D) != null) {
+					this.setIsBatHanging(true);
+					this.worldObj.playAuxSFXAtEntity((EntityPlayer) null, 1015, blockpos, 0);
+				}
+			}
+		} else {
+			if (this.spawnPosition != null
+					&& (!this.worldObj.isAirBlock(this.spawnPosition) || this.spawnPosition.getY() < 1)) {
+				this.spawnPosition = null;
+			}
+
+			if (this.spawnPosition == null || this.rand.nextInt(30) == 0
+					|| this.spawnPosition.distanceSq((double) ((int) this.posX), (double) ((int) this.posY),
+							(double) ((int) this.posZ)) < 4.0D) {
+				this.spawnPosition = new BlockPos((int) this.posX + this.rand.nextInt(7) - this.rand.nextInt(7),
+						(int) this.posY + this.rand.nextInt(6) - 2,
+						(int) this.posZ + this.rand.nextInt(7) - this.rand.nextInt(7));
+			}
+
+			double d0 = (double) this.spawnPosition.getX() + 0.5D - this.posX;
+			double d1 = (double) this.spawnPosition.getY() + 0.1D - this.posY;
+			double d2 = (double) this.spawnPosition.getZ() + 0.5D - this.posZ;
+			this.motionX += (Math.signum(d0) * 0.5D - this.motionX) * 0.10000000149011612D;
+			this.motionY += (Math.signum(d1) * 0.699999988079071D - this.motionY) * 0.10000000149011612D;
+			this.motionZ += (Math.signum(d2) * 0.5D - this.motionZ) * 0.10000000149011612D;
+			float f = (float) (MathHelper.func_181159_b(this.motionZ, this.motionX) * 180.0D / 3.1415927410125732D)
+					- 90.0F;
+			float f1 = MathHelper.wrapAngleTo180_float(f - this.rotationYaw);
+			this.moveForward = 0.5F;
+			this.rotationYaw += f1;
+			if (this.rand.nextInt(100) == 0 && this.worldObj.getBlockState(blockpos1).getBlock().isNormalCube()) {
+				this.setIsBatHanging(true);
+			}
+		}
+
+	}
+
+	/**+
+	 * returns if this entity triggers Block.onEntityWalking on the
+	 * blocks they walk on. used for spiders and wolves to prevent
+	 * them from trampling crops
+	 */
+	protected boolean canTriggerWalking() {
+		return false;
+	}
+
+	public void fall(float var1, float var2) {
+	}
+
+	protected void updateFallState(double var1, boolean var3, Block var4, BlockPos var5) {
+	}
+
+	/**+
+	 * Return whether this entity should NOT trigger a pressure
+	 * plate or a tripwire.
+	 */
+	public boolean doesEntityNotTriggerPressurePlate() {
+		return true;
+	}
+
+	/**+
+	 * Called when the entity is attacked.
+	 */
+	public boolean attackEntityFrom(DamageSource damagesource, float f) {
+		if (super.attackEntityFrom(damagesource, f)) {
+			EntityLivingBase entitylivingbase = this.getAttackTarget();
+			if (entitylivingbase == null && damagesource.getEntity() instanceof EntityLivingBase) {
+				entitylivingbase = (EntityLivingBase) damagesource.getEntity();
+			}
+
+			if (entitylivingbase != null && this.worldObj.getDifficulty() == EnumDifficulty.HARD
+					&& (double) this.rand.nextFloat() < this.getEntityAttribute(reinforcementChance)
+							.getAttributeValue()) {
+				int i = MathHelper.floor_double(this.posX);
+				int j = MathHelper.floor_double(this.posY);
+				int k = MathHelper.floor_double(this.posZ);
+				Entityterrorbat Entityterrorbat = new EntityterrorBat(this.worldObj);
+
+				for (int l = 0; l < 50; ++l) {
+					int i1 = i + MathHelper.getRandomIntegerInRange(this.rand, 7, 40)
+							* MathHelper.getRandomIntegerInRange(this.rand, -1, 1);
+					int j1 = j + MathHelper.getRandomIntegerInRange(this.rand, 7, 40)
+							* MathHelper.getRandomIntegerInRange(this.rand, -1, 1);
+					int k1 = k + MathHelper.getRandomIntegerInRange(this.rand, 7, 40)
+							* MathHelper.getRandomIntegerInRange(this.rand, -1, 1);
+					if (World.doesBlockHaveSolidTopSurface(this.worldObj, new BlockPos(i1, j1 - 1, k1))
+							&& this.worldObj.getLightFromNeighbors(new BlockPos(i1, j1, k1)) < 10) {
+						EntityterrorBat.setPosition((double) i1, (double) j1, (double) k1);
+						if (!this.worldObj.isAnyPlayerWithinRangeAt((double) i1, (double) j1, (double) k1, 7.0D)
+								&& this.worldObj.checkNoEntityCollision(entityterrorbat.getEntityBoundingBox(),
+										entityterrorbat)
+								&& this.worldObj
+										.getCollidingBoundingBoxes(entityterrorbat, entityterrorbat.getEntityBoundingBox())
+										.isEmpty()
+								&& !this.worldObj.isAnyLiquid(entityterrorbat.getEntityBoundingBox())) {
+							this.worldObj.spawnEntityInWorld(entityterrorbat);
+							entityterrorbat.setAttackTarget(entitylivingbase);
+							entityterrorbat.onInitialSpawn(
+									this.worldObj.getDifficultyForLocation(new BlockPos(entityterrorbat)),
+									(IEntityLivingData) null);
+							this.getEntityAttribute(reinforcementChance).applyModifier(new AttributeModifier(
+									"Zombie reinforcement caller charge", -0.15000000074505806D, 0));
+							entityzombie.getEntityAttribute(reinforcementChance).applyModifier(new AttributeModifier(
+									"Zombie reinforcement callee charge", -0.06D, 0));
+							break;
+						}
+					}
+				}
+			}
+
+			return true;
+		} else {
+			return false;
+		}
+	}
+protected void dropFewItems(boolean var1, int i) {
+		
+			int l = this.rand.nextInt(3 + i);
+
+			for (int j1 = 0; j1 < l; ++j1) {
+				this.dropItem(Items.beef, 1);
+			}
+		}
+
+		int i1 = this.rand.nextInt(3 + i);
+
+		for (int k1 = 0; k1 < i1; ++k1) {
+			this.dropItem(Items.bone, 1);
+		}
+
+	}
+
+	/**+
+	 * (abstract) Protected helper method to read subclass entity
+	 * data from NBT.
+	 */
+	public void readEntityFromNBT(NBTTagCompound nbttagcompound) {
+		super.readEntityFromNBT(nbttagcompound);
+		this.dataWatcher.updateObject(16, Byte.valueOf(nbttagcompound.getByte("BatFlags")));
+	}
+
+	/**+
+	 * (abstract) Protected helper method to write subclass entity
+	 * data to NBT.
+	 */
+	public void writeEntityToNBT(NBTTagCompound nbttagcompound) {
+		super.writeEntityToNBT(nbttagcompound);
+		nbttagcompound.setByte("BatFlags", this.dataWatcher.getWatchableObjectByte(16));
+	}
+
+	/**+
+	 * Checks if the entity's current position is a valid location
+	 * to spawn this entity.
+	 */
+	public boolean getCanSpawnHere() {
+		BlockPos blockpos = new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ);
+		if (blockpos.getY() >= this.worldObj.func_181545_F()) {
+			return false;
+		} else {
+			int i = this.worldObj.getLightFromNeighbors(blockpos);
+			byte b0 = 4;
+			if (this.isDateAroundHalloween(this.worldObj.getCurrentDate())) {
+				b0 = 7;
+			} else if (this.rand.nextBoolean()) {
+				return false;
+			}
+
+			return i > this.rand.nextInt(b0) ? false : super.getCanSpawnHere();
+		}
+	}
+
+	private boolean isDateAroundHalloween(Calendar parCalendar) {
+		return parCalendar.get(2) + 1 == 10 && parCalendar.get(5) >= 20
+				|| parCalendar.get(2) + 1 == 11 && parCalendar.get(5) <= 3;
+	}
+
+	public float getEyeHeight() {
+		return this.height / 2.0F; 
+	}
+}
+public class ModelterrorBat extends ModelBase {
+	private ModelRenderer terrorbatHead;
+	private ModelRenderer terrorbatBody;
+	private ModelRenderer terrorbatRightWing;
+	private ModelRenderer terrorbatLeftWing;
+	private ModelRenderer terrorbatOuterRightWing;
+	private ModelRenderer terrorbatOuterLeftWing;
+
+	public ModelterrorBat() {
+		this.textureWidth = 64;
+		this.textureHeight = 64;
+		this.terrorbatHead = new ModelRenderer(this, 0, 0);
+		this.terrorbatHead.addBox(-3.0F, -3.0F, -3.0F, 6, 6, 6);
+		ModelRenderer modelrenderer = new ModelRenderer(this, 24, 0);
+		modelrenderer.addBox(-4.0F, -6.0F, -2.0F, 3, 4, 1);
+		this.terrorbatHead.addChild(modelrenderer);
+		ModelRenderer modelrenderer1 = new ModelRenderer(this, 24, 0);
+		modelrenderer1.mirror = true;
+		modelrenderer1.addBox(1.0F, -6.0F, -2.0F, 3, 4, 1);
+		this.terrorbatHead.addChild(modelrenderer1);
+		this.terrorbatBody = new ModelRenderer(this, 0, 16);
+		this.terrorbatBody.addBox(-3.0F, 4.0F, -3.0F, 6, 12, 6);
+		this.terrorbatBody.setTextureOffset(0, 34).addBox(-5.0F, 16.0F, 0.0F, 10, 6, 1);
+		this.terrorbatRightWing = new ModelRenderer(this, 42, 0);
+		this.terrorbatRightWing.addBox(-12.0F, 1.0F, 1.5F, 10, 16, 1);
+		this.terrorbatOuterRightWing = new ModelRenderer(this, 24, 16);
+		this.terrorbatOuterRightWing.setRotationPoint(-12.0F, 1.0F, 1.5F);
+		this.terrorbatOuterRightWing.addBox(-8.0F, 1.0F, 0.0F, 8, 12, 1);
+		this.terrorbatLeftWing = new ModelRenderer(this, 42, 0);
+		this.terrorbatLeftWing.mirror = true;
+		this.terrorbatLeftWing.addBox(2.0F, 1.0F, 1.5F, 10, 16, 1);
+		this.terrorbatOuterLeftWing = new ModelRenderer(this, 24, 16);
+		this.terrorbatOuterLeftWing.mirror = true;
+		this.terrorbatOuterLeftWing.setRotationPoint(12.0F, 1.0F, 1.5F);
+		this.terrorbatOuterLeftWing.addBox(0.0F, 1.0F, 0.0F, 8, 12, 1);
+		this.terrorbatBody.addChild(this.terrorbatRightWing);
+		this.terrorbatBody.addChild(this.terrorbatLeftWing);
+		this.terrorbatRightWing.addChild(this.terrorbatOuterRightWing);
+		this.terrorbatLeftWing.addChild(this.terrorbatOuterLeftWing);
+	}
+
+	/**+
+	 * Sets the models various rotation angles then renders the
+	 * model.
+	 */
+	public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
+		this.setRotationAngles(f, f1, f2, f3, f4, f5, entity);
+		this.terrorbatHead.render(f5);
+		this.terrrobatBody.render(f5);
+	}
+
+	/**+
+	 * Sets the model's various rotation angles. For bipeds, par1
+	 * and par2 are used for animating the movement of arms and
+	 * legs, where par1 represents the time(so that arms and legs
+	 * swing back and forth) and par2 represents how "far" arms and
+	 * legs can swing at most.
+	 */
+	public void setRotationAngles(float var1, float var2, float f, float f1, float f2, float var6, Entity entity) {
+		if (((EntityBat) entity).getIsBatHanging()) {
+			float f3 = 57.295776F;
+			this.terrorbatHead.rotateAngleX = f2 / 57.295776F;
+			this.terrorbatHead.rotateAngleY = 3.1415927F - f1 / 57.295776F;
+			this.terrorbatHeadbatHead.rotateAngleZ = 3.1415927F;
+			this.terrorbatHeadbatHead.setRotationPoint(0.0F, -2.0F, 0.0F);
+			this.terrrorbatRightWing.setRotationPoint(-3.0F, 0.0F, 3.0F);
+			this.terrorbatLeftWing.setRotationPoint(3.0F, 0.0F, 3.0F);
+			this.terrorbatBody.rotateAngleX = 3.1415927F;
+			this.terrorbatRightWing.rotateAngleX = -0.15707964F;
+			this.terrorbatRightWing.rotateAngleY = -1.2566371F;
+			this.terrorbatOuterRightWing.rotateAngleY = -1.7278761F;
+			this.terrorbatLeftWing.rotateAngleX = this.terrorbatLeftWing.rotateAngleX;
+			this.terrrobatLeftWing.rotateAngleY = -this.terrorbatLeftWing.rotateAngleY;
+			this.terrorbatOuterLeftWing.rotateAngleY = -this.terrorbatOuterleftWing.rotateAngleY;
+		} else {
+			float f4 = 57.295776F;
+			this.terrorbatHead.rotateAngleX = f2 / 57.295776F;
+			this.terrorbatHead.rotateAngleY = f1 / 57.295776F;
+			this.terrorbatHead.rotateAngleZ = 0.0F;
+			this.terrorbatHead.setRotationPoint(0.0F, 0.0F, 0.0F);
+			this.terrorbatRightWing.setRotationPoint(0.0F, 0.0F, 0.0F);
+			this.terrorbatLeftWing.setRotationPoint(0.0F, 0.0F, 0.0F);
+			this.terrorbatBody.rotateAngleX = 0.7853982F + MathHelper.cos(f * 0.1F) * 0.15F;
+			this.terrorbatBody.rotateAngleY = 0.0F;
+			this.terrorbatRightWing.rotateAngleY = MathHelper.cos(f * 1.3F) * 3.1415927F * 0.25F;
+			this.terrorbatLeftWing.rotateAngleY = -this.batRightWing.rotateAngleY;
+			this.terrorbatOuterRightWing.rotateAngleY = this.batRightWing.rotateAngleY * 0.5F;
+			this.terrorbatOuterLeftWing.rotateAngleY = -this.batRightWing.rotateAngleY * 0.5F;
+		}
+
+	}
+}
+public class RenderBat extends RenderLiving<EntityterrorBat> {
+	private static final ResourceLocation batTextures = new ResourceLocation("textures/entity/terrorbat.png");
+
+	public RenderterrorBat(RenderManager renderManagerIn) {
+		super(renderManagerIn, new ModelterrorBat(), 0.75F);
+	}
+
+	/**+
+	 * Returns the location of an entity's texture. Doesn't seem to
+	 * be called unless you call Render.bindEntityTexture.
+	 */
+	protected ResourceLocation getEntityTexture(EntityterrorBat var1) {
+		return terrorbatTextures;
+	}
+
+	/**+
+	 * Allows the render to do any OpenGL state modifications
+	 * necessary before the model is rendered. Args: entityLiving,
+	 * partialTickTime
+	 */
+	protected void preRenderCallback(EntityterrorBat var1, float var2) {
+		GlStateManager.scale(0.35F, 0.35F, 0.35F);
+	}
+
+	protected void rotateCorpse(EntityterrorBat entityterrorbat, float f, float f1, float f2) {
+		if (!entityterrorbat.getIsBatHanging()) {
+			GlStateManager.translate(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
+		} else {
+			GlStateManager.translate(0.0F, -0.1F, 0.0F);
+		}
+
+		super.rotateCorpse(entityterrorbat, f, f1, f2);
+	}
+}
